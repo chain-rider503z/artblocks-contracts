@@ -18,11 +18,10 @@ async function main() {
   );
 
   await genArt721.addProject(
-    "Genesis Project",
-    "D.C.A.",
+    "Test",
+    "0x8De4e517A6F0B84654625228D8293b70AB49cF6C",
+    "ETH",
     "100000000000000000",
-    "processing",
-    "NIFTY",
     true,
   );
 

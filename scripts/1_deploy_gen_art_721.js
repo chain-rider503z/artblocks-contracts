@@ -9,7 +9,7 @@ async function main() {
   );
 
   const GenArt721 = await ethers.getContractFactory("GenArt721");
-  const genArt721 = await GenArt721.deploy("Art Blocks", "BLOCKS");
+  const genArt721 = await GenArt721.deploy("Art Blocks", "BLOCKS", "0x876572b50e7b623C890e7Ae4eb90597D21B5a92A");
 
   console.log('GenArt721 token contract deployed at:', (await genArt721.deployed()).address);
 }
