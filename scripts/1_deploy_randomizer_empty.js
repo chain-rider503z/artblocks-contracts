@@ -4,14 +4,14 @@ async function main() {
   const [deployer] = await ethers.getSigners();
   const deployerAddress = await deployer.getAddress();
   console.log(
-    "Deploying GEN ART 721 from:",
+    "Deploying Randomizer from:",
     deployerAddress
   );
 
-  const GenArt721 = await ethers.getContractFactory("GenArt721");
-  const genArt721 = await GenArt721.deploy("Art Blocks", "BLOCKS");
+  const Randomizer = await ethers.getContractFactory("Randomizer");
+  const randomizer = await Randomizer.deploy();
 
-  console.log('GenArt721 token contract deployed at:', (await genArt721.deployed()).address);
+  console.log('Randomizer contract deployed at:', (await randomizer.deployed()).address);
 }
 
 main()
