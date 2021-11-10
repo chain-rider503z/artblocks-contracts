@@ -39,6 +39,7 @@ contract GenArt721Minter {
 
   uint256 constant ONE_MILLION = 1_000_000;
 
+
   mapping(uint256 => bool) public projectIdToBonus;
   mapping(uint256 => address) public projectIdToBonusContractAddress;
   mapping(uint256 => bool) public contractFilterProject;
@@ -50,6 +51,7 @@ contract GenArt721Minter {
   constructor(address _genArt721Address) public {
     artblocksContract=GenArt721CoreContract(_genArt721Address);
   }
+
 
   function getYourBalanceOfProjectERC20(uint256 _projectId) public view returns (uint256){
     uint256 balance = ERC20(artblocksContract.projectIdToCurrencyAddress(_projectId)).balanceOf(msg.sender);
