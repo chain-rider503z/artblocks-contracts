@@ -5,6 +5,7 @@ import { GenArt721MinterPBAB__factory } from "./contracts/factories/GenArt721Min
 
 //////////////////////////////////////////////////////////////////////////////
 // CONFIG BEGINS HERE
+// TODO: Update and verify the below configuration items before deploying!
 //////////////////////////////////////////////////////////////////////////////
 const pbabTokenName = "TODO :: Placeholder";
 const pbabTokenTicker = "TODO";
@@ -46,7 +47,7 @@ async function main() {
   );
 
   await genArt721Minter.deployed();
-  console.log(`MinterFilter deployed at ${genArt721Minter.address}`);
+  console.log(`Minter deployed at ${genArt721Minter.address}`);
 
   //////////////////////////////////////////////////////////////////////////////
   // DEPLOYMENT ENDS HERE
