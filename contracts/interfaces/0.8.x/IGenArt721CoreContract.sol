@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-only
-// Creatd By: Art Blocks Inc.
+// Created By: Art Blocks Inc.
 
 pragma solidity ^0.8.0;
 
@@ -9,6 +9,15 @@ interface IGenArt721CoreContract {
         uint256 indexed _tokenId,
         uint256 indexed _projectId
     );
+
+    // getter function of public variable
+    function admin() external view returns (address);
+
+    // getter function of public mapping
+    function tokenIdToProjectId(uint256 tokenId)
+        external
+        view
+        returns (uint256 projectId);
 
     function isWhitelisted(address sender) external view returns (bool);
 
@@ -66,4 +75,14 @@ interface IGenArt721CoreContract {
         uint256 _projectId,
         address _by
     ) external returns (uint256 tokenId);
+
+    function getRoyaltyData(uint256 _tokenId)
+        external
+        view
+        returns (
+            address artistAddress,
+            address additionalPayee,
+            uint256 additionalPayeePercentage,
+            uint256 royaltyFeeByID
+        );
 }
