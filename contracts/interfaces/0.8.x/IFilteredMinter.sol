@@ -34,4 +34,7 @@ interface IFilteredMinter {
     // Called to make the minter contract aware of the max invocations for a
     // given project.
     function setProjectMaxInvocations(uint256 _projectId) external;
+
+    // Gets current price of minting a token, assuming this is project's minter
+    function getPrice(uint256 _projectId) external returns (uint256);
 }
