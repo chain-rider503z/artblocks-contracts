@@ -10,7 +10,7 @@ import { GenArt721MinterArtCode__factory } from "../../contracts/factories/GenAr
 const pbabTokenName = "ARTCODE";
 const pbabTokenTicker = "ARTCODE";
 const pbabTransferAddress = "0x0a690B298f84D12414F5c8dB7de1EcE5a4605877";
-const rendererProviderAddress = "0x000000000000000000000000000000000000dEaD";
+const rendererProviderAddress = "0x538eaf2A7002d2120F3F7B1e22d36b1Db7A65988";
 //////////////////////////////////////////////////////////////////////////////
 // CONFIG ENDS HERE
 //////////////////////////////////////////////////////////////////////////////
