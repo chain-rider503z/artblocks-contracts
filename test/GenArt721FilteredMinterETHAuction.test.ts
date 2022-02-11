@@ -19,23 +19,23 @@ describe("GenArt721MinterEthAuction", async function () {
   const startingPrice = ethers.utils.parseEther("1");
   const pricePerTokenInWei = ethers.utils.parseEther("0.1");
   // purposefully different price per token on core contract (tracked separately)
-  const pricePerTokenInWeiAuctionResting = ethers.utils.parseEther("0.05");
+  const basePrice = ethers.utils.parseEther("0.05");
 
   const projectOne = 0;
 
-  const ONE_MINUTE = 60000;
+  const ONE_MINUTE = 60;
   const ONE_HOUR = ONE_MINUTE * 60;
   const ONE_DAY = ONE_HOUR * 24;
 
   beforeEach(async function () {
-    const [owner, newOwner, artist, additional, snowfro] =
+    const [owner, newOwner, artist, additional, deployer] =
       await ethers.getSigners();
     this.accounts = {
       owner: owner,
       newOwner: newOwner,
       artist: artist,
       additional: additional,
-      snowfro: snowfro,
+      deployer: deployer,
     };
 
     const randomizerFactory = await ethers.getContractFactory("Randomizer");
@@ -43,7 +43,7 @@ describe("GenArt721MinterEthAuction", async function () {
 
     const artblocksFactory = await ethers.getContractFactory("GenArt721CoreV3");
     this.token = await artblocksFactory
-      .connect(snowfro)
+      .connect(deployer)
       .deploy(name, symbol, this.randomizer.address);
 
     const minterFilterFactory = await ethers.getContractFactory("MinterFilter");
@@ -57,12 +57,12 @@ describe("GenArt721MinterEthAuction", async function () {
       this.minterFilter.address
     );
 
-    await this.token.connect(snowfro).addProject("project1", artist.address);
+    await this.token.connect(deployer).addProject("project1", artist.address);
 
-    await this.token.connect(snowfro).toggleProjectIsActive(projectOne);
+    await this.token.connect(deployer).toggleProjectIsActive(projectOne);
 
     await this.token
-      .connect(snowfro)
+      .connect(deployer)
       .updateMinterContract(this.minterFilter.address);
 
     await this.token
@@ -74,28 +74,30 @@ describe("GenArt721MinterEthAuction", async function () {
       .toggleProjectIsPaused(projectOne);
 
     await this.minterFilter
-      .connect(this.accounts.snowfro)
+      .connect(this.accounts.deployer)
       .addApprovedMinter(this.minter.address);
     await this.minterFilter
-      .connect(this.accounts.snowfro)
+      .connect(this.accounts.deployer)
       .setMinterForProject(projectOne, this.minter.address);
 
-    if (this.hasOwnProperty("startTime") && this.startTime) {
-      this.startTime = this.startTime + ONE_DAY;
-    } else {
-      this.startTime = Date.now();
+    if (!this.startTime) {
+      const blockNumber = await ethers.provider.getBlockNumber();
+      const block = await ethers.provider.getBlock(blockNumber);
+      this.startTime = block.timestamp;
     }
+    this.startTime = this.startTime + ONE_DAY;
 
-    const startTimePlusMinuteAndTwoHours = this.startTime + ONE_HOUR * 2;
+    await ethers.provider.send("evm_mine", [this.startTime - ONE_MINUTE]);
     await this.minter
-      .connect(this.accounts.snowfro)
+      .connect(this.accounts.deployer)
       .setAuctionDetails(
         projectOne,
         this.startTime,
-        startTimePlusMinuteAndTwoHours,
+        this.startTime + ONE_HOUR * 2,
         startingPrice,
-        pricePerTokenInWeiAuctionResting
+        basePrice
       );
+    await ethers.provider.send("evm_mine", [this.startTime]);
   });
 
   describe("constructor", async function () {
@@ -104,7 +106,7 @@ describe("GenArt721MinterEthAuction", async function () {
         "GenArt721CoreV3"
       );
       const token2 = await artblocksFactory
-        .connect(this.accounts.snowfro)
+        .connect(this.accounts.deployer)
         .deploy(name, symbol, this.randomizer.address);
 
       const minterFilterFactory = await ethers.getContractFactory(
@@ -125,23 +127,19 @@ describe("GenArt721MinterEthAuction", async function () {
 
   describe("purchase", async function () {
     it("calculates the price correctly", async function () {
-      await ethers.provider.send("evm_setNextBlockTimestamp", [this.startTime]);
-      const duration = ONE_HOUR * 2; // 2 hours
       const step = ONE_MINUTE * 8; // 480 seconds
 
-      for (let i = 0; i < 15; i++) {
+      for (let i = 1; i < 15; i++) {
         let ownerBalance = await this.accounts.owner.getBalance();
         let a = ethers.BigNumber.from(i * step).mul(
-          startingPrice.sub(pricePerTokenInWeiAuctionResting).toString()
+          startingPrice.sub(basePrice).toString()
         );
         let t = ethers.BigNumber.from(a.toString());
-        let price = startingPrice.sub(t.div(7200000));
+        let price = startingPrice.sub(t.div(7200));
         let contractPriceInfo = await this.minter
           .connect(this.accounts.owner)
           .getPriceInfo(projectOne);
-        await ethers.provider.send("evm_setNextBlockTimestamp", [
-          this.startTime + i * 480000,
-        ]);
+        await ethers.provider.send("evm_mine", [this.startTime + i * 480]);
         await this.minter.connect(this.accounts.owner).purchase(projectOne, {
           value: price.toString(),
           gasPrice: 0,
@@ -164,16 +162,14 @@ describe("GenArt721MinterEthAuction", async function () {
     });
 
     it("calculates the price before correctly", async function () {
-      await ethers.provider.send("evm_setNextBlockTimestamp", [this.startTime]);
-
       await this.minter
-        .connect(this.accounts.snowfro)
+        .connect(this.accounts.deployer)
         .setAuctionDetails(
           projectOne,
-          this.startTime + 60000,
+          this.startTime + ONE_HOUR,
           this.startTime + 2 * ONE_HOUR,
           startingPrice,
-          pricePerTokenInWeiAuctionResting
+          basePrice
         );
 
       let contractPriceInfo = await this.minter
@@ -183,26 +179,22 @@ describe("GenArt721MinterEthAuction", async function () {
     });
 
     it("calculates the price after correctly ", async function () {
-      await ethers.provider.send("evm_setNextBlockTimestamp", [
-        this.startTime + 5 * ONE_HOUR,
-      ]);
-
       await this.minter
-        .connect(this.accounts.snowfro)
+        .connect(this.accounts.deployer)
         .setAuctionDetails(
           projectOne,
-          this.startTime + 60000,
+          this.startTime + ONE_HOUR,
           this.startTime + 2 * ONE_HOUR,
           startingPrice,
-          pricePerTokenInWeiAuctionResting
+          basePrice
         );
+
+      await ethers.provider.send("evm_mine", [this.startTime + 2 * ONE_HOUR]);
 
       let contractPriceInfo = await this.minter
         .connect(this.accounts.owner)
         .getPriceInfo(projectOne);
-      expect(contractPriceInfo.tokenPriceInWei).to.be.equal(
-        pricePerTokenInWeiAuctionResting
-      );
+      expect(contractPriceInfo.tokenPriceInWei).to.be.equal(basePrice);
     });
   });
 
@@ -217,7 +209,7 @@ describe("GenArt721MinterEthAuction", async function () {
 
     it("disallows `purchaseTo` if disallowed explicitly", async function () {
       await this.minter
-        .connect(this.accounts.snowfro)
+        .connect(this.accounts.deployer)
         .togglePurchaseToDisabled(projectOne);
       await expectRevert(
         this.minter
@@ -239,7 +231,7 @@ describe("GenArt721MinterEthAuction", async function () {
       // emits true when changed from initial value of false
       await expect(
         this.minter
-          .connect(this.accounts.snowfro)
+          .connect(this.accounts.deployer)
           .togglePurchaseToDisabled(projectOne)
       )
         .to.emit(this.minter, "PurchaseToDisabledUpdated")
@@ -247,7 +239,7 @@ describe("GenArt721MinterEthAuction", async function () {
       // emits false when changed from initial value of true
       await expect(
         this.minter
-          .connect(this.accounts.snowfro)
+          .connect(this.accounts.deployer)
           .togglePurchaseToDisabled(projectOne)
       )
         .to.emit(this.minter, "PurchaseToDisabledUpdated")
@@ -258,13 +250,13 @@ describe("GenArt721MinterEthAuction", async function () {
   describe("setAuctionDetails", async function () {
     it("allows whitelisted to set auction details", async function () {
       await this.minter
-        .connect(this.accounts.snowfro)
+        .connect(this.accounts.deployer)
         .setAuctionDetails(
           projectOne,
-          this.startTime + 60000,
+          this.startTime + ONE_MINUTE,
           this.startTime + 2 * ONE_HOUR,
           startingPrice,
-          pricePerTokenInWeiAuctionResting
+          basePrice
         );
     });
 
@@ -273,10 +265,10 @@ describe("GenArt721MinterEthAuction", async function () {
         .connect(this.accounts.artist)
         .setAuctionDetails(
           projectOne,
-          this.startTime + 60000,
+          this.startTime + ONE_MINUTE,
           this.startTime + 2 * ONE_HOUR,
           startingPrice,
-          pricePerTokenInWeiAuctionResting
+          basePrice
         );
     });
 
@@ -286,10 +278,10 @@ describe("GenArt721MinterEthAuction", async function () {
           .connect(this.accounts.additional)
           .setAuctionDetails(
             projectOne,
-            this.startTime + 60000,
+            this.startTime + ONE_MINUTE,
             this.startTime + 2 * ONE_HOUR,
             startingPrice,
-            pricePerTokenInWeiAuctionResting
+            basePrice
           ),
         "Only Core whitelisted or Artist"
       );
@@ -298,12 +290,12 @@ describe("GenArt721MinterEthAuction", async function () {
     it("disallows higher resting price than starting price", async function () {
       await expectRevert(
         this.minter
-          .connect(this.accounts.snowfro)
+          .connect(this.accounts.deployer)
           .setAuctionDetails(
             projectOne,
-            this.startTime + 60000,
+            this.startTime + ONE_MINUTE,
             this.startTime + 2 * ONE_HOUR,
-            pricePerTokenInWeiAuctionResting,
+            basePrice,
             startingPrice
           ),
         "Auction start price must be greater than auction end price"
@@ -312,18 +304,34 @@ describe("GenArt721MinterEthAuction", async function () {
   });
 
   describe("enforce and broadcasts min auction length", async function () {
-    it("enforces min auction length constraint", async function () {
-      const invalidLengthSeconds = 60;
-      // expect revert when creating a new project with
+    it("enforces min/max auction length constraint", async function () {
+      // expect revert when creating a new project with min/max reversed
       await expectRevert(
         this.minter
-          .connect(this.accounts.snowfro)
+          .connect(this.accounts.deployer)
           .setAuctionDetails(
             0,
-            0,
-            60,
+            this.startTime + ONE_HOUR * 2,
+            this.startTime + ONE_HOUR,
             startingPrice,
-            pricePerTokenInWeiAuctionResting
+            basePrice
+          ),
+        "Auction end must be greater than auction start"
+      );
+    });
+
+    it("enforces min auction length constraint", async function () {
+      // expect revert when creating a new project with
+      const invalidLengthSeconds = 60;
+      await expectRevert(
+        this.minter
+          .connect(this.accounts.deployer)
+          .setAuctionDetails(
+            0,
+            this.startTime + ONE_HOUR,
+            this.startTime + ONE_HOUR + invalidLengthSeconds,
+            startingPrice,
+            basePrice
           ),
         "Auction length must be at least minimumAuctionLengthSeconds"
       );
@@ -334,11 +342,20 @@ describe("GenArt721MinterEthAuction", async function () {
       // emits event when minimum auction length is updated
       await expect(
         this.minter
-          .connect(this.accounts.snowfro)
+          .connect(this.accounts.deployer)
           .setMinimumAuctionLengthSeconds(newLengthSeconds)
       )
         .to.emit(this.minter, "MinimumAuctionLengthSecondsUpdated")
         .withArgs(newLengthSeconds);
+    });
+
+    it("validate setMinimumAuctionLengthSeconds ACL", async function () {
+      await expectRevert(
+        this.minter
+          .connect(this.accounts.additional)
+          .setMinimumAuctionLengthSeconds(600),
+        "Only Core whitelisted"
+      );
     });
   });
 
