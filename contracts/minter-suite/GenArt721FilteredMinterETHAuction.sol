@@ -186,6 +186,18 @@ contract GenArt721FilteredMinterETHAuction is IFilteredMinter {
         uint256 _startPrice,
         uint256 _basePrice
     ) external onlyCoreWhitelistedOrArtist(_projectId) {
+        AuctionParameters memory auctionParams = projectAuctionParameters[
+            _projectId
+        ];
+        require(
+            auctionParams.timestampStart == 0 ||
+                block.timestamp < auctionParams.timestampStart,
+            "No modifications mid-auction"
+        );
+        require(
+            block.timestamp < _auctionTimestampStart,
+            "Only future auctions"
+        );
         require(
             _auctionTimestampEnd > _auctionTimestampStart,
             "Auction end must be greater than auction start"
@@ -212,6 +224,20 @@ contract GenArt721FilteredMinterETHAuction is IFilteredMinter {
             _startPrice,
             _basePrice
         );
+    }
+
+    /**
+     * @notice Resets auction details for project `_projectId`, zero-ing out all
+     * relevant auction fields. Not intended to be used in normal auction
+     * operation, but rather only in case of the need to halt an auction.
+     * @param _projectId Project ID to set auction details for.
+     */
+    function resetAuctionDetails(uint256 _projectId)
+        external
+        onlyCoreWhitelisted
+    {
+        delete projectAuctionParameters[_projectId];
+        emit SetAuctionDetails(_projectId, 0, 0, 0, 0);
     }
 
     /**
@@ -258,7 +284,8 @@ contract GenArt721FilteredMinterETHAuction is IFilteredMinter {
             require(msg.sender == _to, "No `purchaseTo` Allowed");
         }
 
-        uint256 currentPriceInWei = getPrice(_projectId);
+        // _getPrice reverts if auction is unconfigured or has not started
+        uint256 currentPriceInWei = _getPrice(_projectId);
         require(
             msg.value >= currentPriceInWei,
             "Must send minimum value to mint!"
@@ -345,16 +372,20 @@ contract GenArt721FilteredMinterETHAuction is IFilteredMinter {
     /**
      * @notice Gets price of minting a token on project `_projectId` given
      * the project's AuctionParameters and current block timestamp.
+     * Reverts if auction has not yet started or auction is unconfigured.
      * @param _projectId Project ID to get price of token for.
      * @return current price of token in Wei
      */
-    function getPrice(uint256 _projectId) private view returns (uint256) {
+    function _getPrice(uint256 _projectId) private view returns (uint256) {
         AuctionParameters memory auctionParams = projectAuctionParameters[
             _projectId
         ];
-        if (block.timestamp <= auctionParams.timestampStart) {
-            return auctionParams.startPrice;
-        } else if (block.timestamp >= auctionParams.timestampEnd) {
+        require(
+            block.timestamp > auctionParams.timestampStart,
+            "Auction not yet started"
+        );
+        if (block.timestamp >= auctionParams.timestampEnd) {
+            require(auctionParams.timestampEnd > 0, "Only configured auctions");
             return auctionParams.basePrice;
         }
         uint256 elapsedTime = block.timestamp - auctionParams.timestampStart;
@@ -365,38 +396,6 @@ contract GenArt721FilteredMinterETHAuction is IFilteredMinter {
         return
             auctionParams.startPrice -
             ((elapsedTime * startToEndDiff) / duration);
-    }
-
-    /**
-     * @notice Returns if auction for project `_projectId` is live (i.e.
-     * current timestamp is between start and end timestamp).
-     * @param _projectId Project ID to be checked.
-     * @return true if auction is live, false otherwise
-     */
-    function isAuctionLive(uint256 _projectId) public view returns (bool) {
-        AuctionParameters memory auctionParams = projectAuctionParameters[
-            _projectId
-        ];
-        return (block.timestamp < auctionParams.timestampEnd &&
-            block.timestamp > auctionParams.timestampStart);
-    }
-
-    /**
-     * @notice Returns time remaining until end of auction for project
-     * `_projectId`.
-     * @param _projectId Project ID to be checked.
-     * @return seconds remaining until end of auction
-     */
-    function auctionTimeRemaining(uint256 _projectId)
-        external
-        view
-        returns (uint256)
-    {
-        AuctionParameters memory auctionParams = projectAuctionParameters[
-            _projectId
-        ];
-        require(isAuctionLive(_projectId), "auction is not currently live");
-        return auctionParams.timestampEnd - block.timestamp;
     }
 
     /**
@@ -427,7 +426,17 @@ contract GenArt721FilteredMinterETHAuction is IFilteredMinter {
             _projectId
         ];
         isConfigured = (auctionParams.startPrice > 0);
-        tokenPriceInWei = getPrice(_projectId);
+        if (block.timestamp <= auctionParams.timestampStart) {
+            // Provide a reasonable value for `tokenPriceInWei` when it would
+            // otherwise revert, using the starting price before auction starts.
+            tokenPriceInWei = auctionParams.startPrice;
+        } else if (auctionParams.timestampEnd == 0) {
+            // In the case of unconfigured auction, return price of zero when
+            // it would otherwise revert
+            tokenPriceInWei = 0;
+        } else {
+            tokenPriceInWei = _getPrice(_projectId);
+        }
         currencySymbol = "ETH";
         currencyAddress = address(0);
     }
