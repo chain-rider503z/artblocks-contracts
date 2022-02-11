@@ -227,6 +227,10 @@ contract GenArt721FilteredMinterETHAuction is IFilteredMinter {
         uint256 _basePrice
     ) external onlyCoreWhitelistedOrArtist(_projectId) {
         require(
+            block.timestamp < _auctionTimestampStart,
+            "Only future auctions"
+        );
+        require(
             _auctionTimestampEnd > _auctionTimestampStart,
             "Auction end must be greater than auction start"
         );
@@ -405,38 +409,6 @@ contract GenArt721FilteredMinterETHAuction is IFilteredMinter {
         return
             auctionParams.startPrice -
             ((elapsedTime * startToEndDiff) / duration);
-    }
-
-    /**
-     * @notice Returns if auction for project `_projectId` is live (i.e.
-     * current timestamp is between start and end timestamp).
-     * @param _projectId Project ID to be checked.
-     * @return true if auction is live, false otherwise
-     */
-    function isAuctionLive(uint256 _projectId) public view returns (bool) {
-        AuctionParameters memory auctionParams = projectAuctionParameters[
-            _projectId
-        ];
-        return (block.timestamp < auctionParams.timestampEnd &&
-            block.timestamp > auctionParams.timestampStart);
-    }
-
-    /**
-     * @notice Returns time remaining until end of auction for project
-     * `_projectId`.
-     * @param _projectId Project ID to be checked.
-     * @return seconds remaining until end of auction
-     */
-    function auctionTimeRemaining(uint256 _projectId)
-        external
-        view
-        returns (uint256)
-    {
-        AuctionParameters memory auctionParams = projectAuctionParameters[
-            _projectId
-        ];
-        require(isAuctionLive(_projectId), "auction is not currently live");
-        return auctionParams.timestampEnd - block.timestamp;
     }
 
     /**
