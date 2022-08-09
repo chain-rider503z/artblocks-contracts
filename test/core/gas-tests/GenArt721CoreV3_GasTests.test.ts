@@ -54,34 +54,26 @@ describe("GenArt721CoreV3 Gas Tests", async function () {
       this.minterFilter.address,
     ]);
 
-    // add three projects
-    await safeAddProject(
-      this.genArt721Core,
-      this.accounts.deployer,
-      this.accounts.artist.address
-    );
-    await safeAddProject(
-      this.genArt721Core,
-      this.accounts.deployer,
-      this.accounts.artist.address
-    );
-    await safeAddProject(
-      this.genArt721Core,
-      this.accounts.deployer,
-      this.accounts.artist.address
-    );
+    // add four projects, test on project three to directly compare to V1 core, which starts at projectId = 3
+    for (let i = 0; i < 4; i++) {
+      await safeAddProject(
+        this.genArt721Core,
+        this.accounts.deployer,
+        this.accounts.artist.address
+      );
+    }
 
-    // configure project one (to avoid zero-bytes project ID & token ID)
+    // configure project three (to compare directly to V1 core)
     await this.genArt721Core
       .connect(this.accounts.deployer)
-      .toggleProjectIsActive(this.projectOne);
+      .toggleProjectIsActive(this.projectThree);
     await this.genArt721Core
       .connect(this.accounts.artist)
-      .toggleProjectIsPaused(this.projectOne);
+      .toggleProjectIsPaused(this.projectThree);
     await this.genArt721Core
       .connect(this.accounts.artist)
       .updateProjectMaxInvocations(
-        this.projectOne,
+        this.projectThree,
         this.higherMaxInvocationsForGasTests
       );
     // configure minter for project one
@@ -93,15 +85,15 @@ describe("GenArt721CoreV3 Gas Tests", async function () {
       .addApprovedMinter(this.minterDAExp.address);
     await this.minterFilter
       .connect(this.accounts.deployer)
-      .setMinterForProject(this.projectOne, this.minter.address);
+      .setMinterForProject(this.projectThree, this.minter.address);
     await this.minter
       .connect(this.accounts.artist)
-      .updatePricePerTokenInWei(this.projectOne, this.pricePerTokenInWei);
+      .updatePricePerTokenInWei(this.projectThree, this.pricePerTokenInWei);
     // mint 500 tokens on project one to simulate a typical real-world use case
     for (let i = 0; i < 500; i++) {
       await this.minter
         .connect(this.accounts.user)
-        .purchase(this.projectOne, { value: this.pricePerTokenInWei });
+        .purchase(this.projectThree, { value: this.pricePerTokenInWei });
     }
 
     // gas tests should mint token 1+ on project one+
@@ -112,7 +104,7 @@ describe("GenArt721CoreV3 Gas Tests", async function () {
       // mint
       const tx = await this.minter
         .connect(this.accounts.user)
-        .purchase(this.projectOne, { value: this.pricePerTokenInWei });
+        .purchase(this.projectThree, { value: this.pricePerTokenInWei });
       const receipt = await ethers.provider.getTransactionReceipt(tx.hash);
       console.log(`gas used for mint optimization test: ${receipt.gasUsed}`);
       const gasCostAt100gwei = receipt.effectiveGasPrice
@@ -149,11 +141,11 @@ describe("GenArt721CoreV3 Gas Tests", async function () {
         .addApprovedMinter(this.minterDAExp.address);
       await this.minterFilter
         .connect(this.accounts.deployer)
-        .setMinterForProject(this.projectOne, this.minterDAExp.address);
+        .setMinterForProject(this.projectThree, this.minterDAExp.address);
       await this.minterDAExp
         .connect(this.accounts.artist)
         .setAuctionDetails(
-          this.projectOne,
+          this.projectThree,
           this.startTime + this.auctionStartTimeOffset,
           this.defaultHalfLife,
           this.startingPrice,
@@ -166,7 +158,7 @@ describe("GenArt721CoreV3 Gas Tests", async function () {
       // mint
       const tx = await this.minterDAExp
         .connect(this.accounts.user)
-        .purchase(this.projectOne, { value: this.startingPrice });
+        .purchase(this.projectThree, { value: this.startingPrice });
       const receipt = await ethers.provider.getTransactionReceipt(tx.hash);
       console.log(`gas used for mint optimization test: ${receipt.gasUsed}`);
       const gasCostAt100gwei = receipt.effectiveGasPrice
