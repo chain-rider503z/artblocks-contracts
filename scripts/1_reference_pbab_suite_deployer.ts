@@ -76,7 +76,11 @@ async function main() {
   console.log(`Set the Minter owner to: ${pbabTransferAddress}.`);
 
   // Allowlist AB staff (testnet only)
-  if (network.name == "ropsten" || network.name == "rinkeby") {
+  if (
+    network.name == "goerli" ||
+    network.name == "ropsten" ||
+    network.name == "rinkeby"
+  ) {
     // purplehat
     await genArt721Core
       .connect(deployer)
