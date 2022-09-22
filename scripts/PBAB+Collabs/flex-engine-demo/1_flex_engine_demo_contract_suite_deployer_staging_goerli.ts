@@ -23,7 +23,7 @@ const EXTRA_DELAY_BETWEEN_TX = 10000; // ms
 // CONFIG BEGINS HERE
 //////////////////////////////////////////////////////////////////////////////
 // FLEX contract file
-import { GenArt721CoreV2PBABFLEX__factory } from "../../contracts/factories/GenArt721CoreV2PBABFLEX__factory";
+import { GenArt721CoreV2ENGINEFLEX__factory } from "../../contracts/factories/GenArt721CoreV2ENGINEFLEX__factory";
 const tokenName = "Art Blocks Flex Engine Demo (Goerli)";
 const tokenTicker = "ABFLEX_DEMO_STAGE_GOERLI";
 const transferAddress = "0x2246475beddf9333b6a6D9217194576E7617Afd1";
@@ -50,7 +50,7 @@ async function main() {
   console.log(`Using shared randomizer at ${randomizerAddress}`);
 
   // deploy FLEX core contract
-  const coreFactory = new GenArt721CoreV2PBABFLEX__factory(deployer);
+  const coreFactory = new GenArt721CoreV2ENGINEFLEX__factory(deployer);
   const genArt721CoreFlex = await coreFactory.deploy(
     tokenName,
     tokenTicker,
