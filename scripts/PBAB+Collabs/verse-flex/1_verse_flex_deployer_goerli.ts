@@ -21,8 +21,8 @@ import { GenArt721CoreV2VerseFlex__factory } from "../../contracts/factories/Gen
 import { GenArt721MinterVerseFlex__factory } from "../../contracts/factories/GenArt721MinterVerseFlex__factory";
 
 // Details pulled from https://github.com/ArtBlocks/artblocks/issues/275 (private repo)
-const tokenName = "Verse";
-const tokenTicker = "VERSE";
+const tokenName = "VerseGen";
+const tokenTicker = "VERSEGEN";
 const transferAddress = "0x7DA651e4C4c1C4cEfbE9dfb030B9A85cc6a041B7";
 const artblocksAddress = "0x97e7CfDe2d975496d3f0AC4467D4D5e3c77f47Fd";
 // Shared **goerli** randomizer instance.
