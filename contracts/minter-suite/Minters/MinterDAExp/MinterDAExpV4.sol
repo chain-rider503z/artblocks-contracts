@@ -15,7 +15,8 @@ pragma solidity 0.8.17;
 /**
  * @title Filtered Minter contract that allows tokens to be minted with ETH.
  * Pricing is achieved using an automated Dutch-auction mechanism.
- * This is designed to be used with IGenArt721CoreContractV3 contracts.
+ * This is designed to be used with GenArt721CoreContractV3 flagship or
+ * engine contracts.
  * @author Art Blocks Inc.
  * @notice Privileged Roles and Ownership:
  * This contract is designed to be managed, with limited powers.

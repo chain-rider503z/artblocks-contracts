@@ -126,7 +126,7 @@ for (const coreContractName of coreContractsToTest) {
       await MinterDAV1V2V3_Common();
     });
 
-    describe("common DA V2V3 tests", async function () {
+    describe("common DA V4 tests", async function () {
       await MinterDAV4_Common();
     });
 
@@ -284,6 +284,13 @@ for (const coreContractName of coreContractsToTest) {
           this.projectZero
         );
         expect(hasMaxBeenInvoked3).to.be.true;
+      });
+    });
+
+    describe("isEngine", async function () {
+      it("returns expected value from public getter function", async function () {
+        const isEngine = await this.minter.isEngine();
+        expect(isEngine).to.equal(this.isEngine);
       });
     });
 
