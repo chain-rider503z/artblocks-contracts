@@ -2,17 +2,15 @@
 
 pragma solidity 0.8.17;
 
+import {DeadReceiverMock} from "./DeadReceiverMock.sol";
+
 /**
  * @notice This reverts when receiving Ether.
  * Also exposes a createBidOnAuction function to create a bid on an auction
  * of a serial English auction minter.
  * @dev Mock contract for testing purposes.
  */
-contract DeadReceiverBidderMock {
-    receive() external payable {
-        revert("DeadReceiverMock: I am dead");
-    }
-
+contract DeadReceiverBidderMock is DeadReceiverMock {
     function createBidOnAuction(
         address minter,
         uint256 tokenId
