@@ -11,7 +11,7 @@ export const deployDetailsArray = [
     existingAdminACL: undefined,
     // the following can be undefined if you are using an existing admin ACL, otherwise define the Admin ACL contract name
     // if deploying a new AdminACL
-    adminACLContractName: "AdminACLV0",
+    adminACLContractName: "AdminACLV1",
     // See the `KNOWN_ENGINE_REGISTRIES` object in `/scripts/engine/V3/constants.ts` for the correct registry address for
     // the intended network and the corresponding deployer wallet addresses
     // @dev if you neeed a new engine registry, use the `/scripts/engine/V3/engine-registry-deployer.ts` script
