@@ -67,27 +67,27 @@ contract MinterSetPriceHolderV5 is
     // add Enumerable Set methods
     using EnumerableSet for EnumerableSet.AddressSet;
 
-    // Minter filter address this minter interacts with
+    /// Minter filter address this minter interacts with
     address public immutable minterFilterAddress;
 
-    // Minter filter this minter may interact with.
+    /// Minter filter this minter may interact with.
     IMinterFilterV1 private immutable minterFilter;
 
-    // Delegation registry address
+    /// Delegation registry address
     address public immutable delegationRegistryAddress;
 
-    // Delegation registry address
+    /// Delegation registry address
     IDelegationRegistry private immutable delegationRegistryContract;
 
-    // minterType for this minter
+    /// minterType for this minter
     string public constant minterType = "MinterSetPriceHolderV5";
 
-    // minter version for this minter
+    /// minter version for this minter
     string public constant minterVersion = "v5.0.0";
 
     uint256 constant ONE_MILLION = 1_000_000;
 
-    // contractAddress => projectId => base project config
+    /// contractAddress => projectId => base project config
     mapping(address => mapping(uint256 => ProjectConfig))
         private _projectConfigMapping;
 
@@ -150,9 +150,9 @@ contract MinterSetPriceHolderV5 is
 
     /**
      * @notice Initializes contract to be a Filtered Minter for
-     * `_minterFilter`, integrated with Art Blocks core contract
-     * at address `_genArt721Address`.
-     * @param _minterFilter minter filter.
+     * `_minterFilter` minter filter.
+     * @param _minterFilter Minter filter for which this will be a
+     * filtered minter.
      * @param _delegationRegistryAddress Delegation registry contract address.
      */
     constructor(
@@ -202,7 +202,6 @@ contract MinterSetPriceHolderV5 is
     /**
      * @notice Updates this minter's price per token of project `_projectId`
      * to be '_pricePerTokenInWei`, in Wei.
-     * This price supersedes any legacy core contract price per token value.
      * @dev Note that it is intentionally supported here that the configured
      * price may be explicitly set to `0`.
      * @param _projectId Project ID to set the price per token for.
@@ -445,34 +444,33 @@ contract MinterSetPriceHolderV5 is
     // public getter functions
     /**
      * @notice Gets the maximum invocations project configuration.
-     * @param _contractAddress The address of the contract where the data is stored.
+     * @param _coreContract The address of the contract.
      * @param _projectId The ID of the project whose data needs to be fetched.
      * @return MaxInvocationsLib.MaxInvocationsProjectConfig instance with the
      * configuration data.
      */
     function maxInvocationsProjectConfig(
-        address _contractAddress,
+        address _coreContract,
         uint256 _projectId
     )
         external
         view
         returns (MaxInvocationsLib.MaxInvocationsProjectConfig memory)
     {
-        return
-            _maxInvocationsProjectConfigMapping[_contractAddress][_projectId];
+        return _maxInvocationsProjectConfigMapping[_coreContract][_projectId];
     }
 
     /**
      * @notice Gets the base project configuration.
-     * @param _contractAddress The address of the contract where the data is stored.
+     * @param _coreContract The address of the contract where the data is stored.
      * @param _projectId The ID of the project whose data needs to be fetched.
      * @return ProjectConfig instance with the project configuration data.
      */
     function projectConfig(
-        address _contractAddress,
+        address _coreContract,
         uint256 _projectId
     ) external view returns (ProjectConfig memory) {
-        return _projectConfigMapping[_contractAddress][_projectId];
+        return _projectConfigMapping[_coreContract][_projectId];
     }
 
     /**
@@ -527,6 +525,8 @@ contract MinterSetPriceHolderV5 is
      * returns the cached value. Otherwise, it calls the `getV3CoreIsEngine`
      * function from the `SplitFundsLib` library to check if `_coreContract`
      * is a valid engine contract.
+     * @dev This function will revert if the provided `_coreContract` is not
+     * a valid Engine or V3 Flagship contract.
      * @param _coreContract The address of the contract to check.
      * @return bool indicating if `_coreContract` is a valid engine contract.
      */
@@ -765,9 +765,9 @@ contract MinterSetPriceHolderV5 is
         // require vault to own NFT used to redeem
         /**
          * @dev Considered an interaction because calling ownerOf on an NFT
-         * contract. Plan is to only register AB/PBAB NFTs on the minter, but
+         * contract. Plan is to only integrate with AB/PBAB NFTs on the minter, but
          * in case other NFTs are registered, better to check here. Also,
-         * function is non-reentrant, so being extra cautious.
+         * function is non-reentrant, so this is extra cautious.
          */
         require(
             IERC721(_ownedNFTAddress).ownerOf(_ownedNFTTokenId) == vault,
