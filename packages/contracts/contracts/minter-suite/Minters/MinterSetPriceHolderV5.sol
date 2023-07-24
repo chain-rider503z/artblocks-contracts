@@ -7,11 +7,11 @@ import "../../interfaces/v0.8.x/ISharedMinterV0.sol";
 import "../../interfaces/v0.8.x/ISharedMinterHolderV0.sol";
 import "../../interfaces/v0.8.x/IMinterFilterV1.sol";
 
+import "../../libs/v0.8.x/AuthLib.sol";
 import "../../libs/v0.8.x/minter-libs/SplitFundsLib.sol";
 import "../../libs/v0.8.x/minter-libs/MaxInvocationsLib.sol";
 import "../../libs/v0.8.x/minter-libs/TokenHolderLib.sol";
 
-import "@openzeppelin-4.5/contracts/token/ERC721/IERC721.sol";
 import "@openzeppelin-4.5/contracts/security/ReentrancyGuard.sol";
 import "@openzeppelin-4.5/contracts/utils/structs/EnumerableSet.sol";
 
@@ -68,27 +68,27 @@ contract MinterSetPriceHolderV5 is
     // add Enumerable Set methods
     using EnumerableSet for EnumerableSet.AddressSet;
 
-    // Minter filter address this minter interacts with
+    /// Minter filter address this minter interacts with
     address public immutable minterFilterAddress;
 
-    // Minter filter this minter may interact with.
+    /// Minter filter this minter may interact with.
     IMinterFilterV1 private immutable minterFilter;
 
-    // Delegation registry address
+    /// Delegation registry address
     address public immutable delegationRegistryAddress;
 
-    // Delegation registry address
+    /// Delegation registry address
     IDelegationRegistry private immutable delegationRegistryContract;
 
-    // minterType for this minter
+    /// minterType for this minter
     string public constant minterType = "MinterSetPriceHolderV5";
 
-    // minter version for this minter
+    /// minter version for this minter
     string public constant minterVersion = "v5.0.0";
 
     uint256 constant ONE_MILLION = 1_000_000;
 
-    // contractAddress => projectId => base project config
+    /// contractAddress => projectId => base project config
     mapping(address => mapping(uint256 => ProjectConfig))
         private _projectConfigMapping;
 
@@ -131,42 +131,29 @@ contract MinterSetPriceHolderV5 is
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     // MODIFIERS
-    /**
-     * @dev Throws if called by any account other than the artist of the specified project.
-     * Requirements: `msg.sender` must be the artist associated with `_projectId`.
-     * @param _projectId The ID of the project being checked.
-     * @param _coreContract The address of the GenArt721CoreContractV3_Base contract.
-     */
-    function _onlyArtist(
-        uint256 _projectId,
-        address _coreContract
-    ) internal view {
-        require(
-            msg.sender ==
-                IGenArt721CoreContractV3_Base(_coreContract)
-                    .projectIdToArtistAddress(_projectId),
-            "Only Artist"
-        );
-    }
+    // @dev contract uses modifier-like internal functions instead of modifiers
+    // to reduce contract bytecode size
+    // @dev contract uses AuthLib for some modifier-like functions
 
     /**
      * @notice Initializes contract to be a Filtered Minter for
-     * `_minterFilter` and sets the delegation registry contract address to
-     * `_delegationRegistryAddress`.
-     * @param _minterFilter minter filter.
+     * `_minterFilter` minter filter.
+     * @param _minterFilter Minter filter for which this will be a
+     * filtered minter.
      * @param _delegationRegistryAddress Delegation registry contract address.
      */
     constructor(
         address _minterFilter,
         address _delegationRegistryAddress
     ) ReentrancyGuard() {
+        minterFilterAddress = _minterFilter;
+        minterFilter = IMinterFilterV1(_minterFilter);
+
         delegationRegistryAddress = _delegationRegistryAddress;
-        emit DelegationRegistryUpdated(_delegationRegistryAddress);
         delegationRegistryContract = IDelegationRegistry(
             _delegationRegistryAddress
         );
-        minterFilterAddress = _minterFilter;
-        minterFilter = IMinterFilterV1(_minterFilter);
+        emit DelegationRegistryUpdated(_delegationRegistryAddress);
     }
 
     /**
@@ -186,7 +173,11 @@ contract MinterSetPriceHolderV5 is
         address _coreContract,
         uint24 _maxInvocations
     ) external {
-        _onlyArtist(_projectId, _coreContract);
+        AuthLib.onlyArtist({
+            _projectId: _projectId,
+            _coreContract: _coreContract,
+            _sender: msg.sender
+        });
         MaxInvocationsLib.manuallyLimitProjectMaxInvocations(
             _projectId,
             _coreContract,
@@ -214,7 +205,11 @@ contract MinterSetPriceHolderV5 is
         address _coreContract,
         uint248 _pricePerTokenInWei
     ) external {
-        _onlyArtist(_projectId, _coreContract);
+        AuthLib.onlyArtist({
+            _projectId: _projectId,
+            _coreContract: _coreContract,
+            _sender: msg.sender
+        });
         ProjectConfig storage _projectConfig = _projectConfigMapping[
             _coreContract
         ][_projectId];
@@ -267,7 +262,11 @@ contract MinterSetPriceHolderV5 is
         address[] memory _ownedNFTAddresses,
         uint256[] memory _ownedNFTProjectIds
     ) external {
-        _onlyArtist(_projectId, _coreContract);
+        AuthLib.onlyArtist({
+            _projectId: _projectId,
+            _coreContract: _coreContract,
+            _sender: msg.sender
+        });
         TokenHolderLib.allowHoldersOfProjects(
             _allowedProjectHoldersMapping[_coreContract][_projectId],
             _ownedNFTAddresses,
@@ -304,7 +303,11 @@ contract MinterSetPriceHolderV5 is
         address[] memory _ownedNFTAddresses,
         uint256[] memory _ownedNFTProjectIds
     ) external {
-        _onlyArtist(_projectId, _coreContract);
+        AuthLib.onlyArtist({
+            _projectId: _projectId,
+            _coreContract: _coreContract,
+            _sender: msg.sender
+        });
         // require same length arrays
         TokenHolderLib.removeHoldersOfProjects(
             _allowedProjectHoldersMapping[_coreContract][_projectId],
@@ -359,7 +362,11 @@ contract MinterSetPriceHolderV5 is
         address[] memory _ownedNFTAddressesRemove,
         uint256[] memory _ownedNFTProjectIdsRemove
     ) external {
-        _onlyArtist(_projectId, _coreContract);
+        AuthLib.onlyArtist({
+            _projectId: _projectId,
+            _coreContract: _coreContract,
+            _sender: msg.sender
+        });
         TokenHolderLib.allowAndRemoveHoldersOfProjects(
             _allowedProjectHoldersMapping[_coreContract][_projectId],
             _ownedNFTAddressesAdd,
@@ -661,7 +668,11 @@ contract MinterSetPriceHolderV5 is
         uint256 _projectId,
         address _coreContract
     ) public {
-        _onlyArtist(_projectId, _coreContract);
+        AuthLib.onlyArtist({
+            _projectId: _projectId,
+            _coreContract: _coreContract,
+            _sender: msg.sender
+        });
 
         uint256 maxInvocations = MaxInvocationsLib
             .syncProjectMaxInvocationsToCore(
@@ -771,14 +782,15 @@ contract MinterSetPriceHolderV5 is
         // require vault to own NFT used to redeem
         /**
          * @dev Considered an interaction because calling ownerOf on an NFT
-         * contract. Plan is to only register AB/PBAB NFTs on the minter, but
+         * contract. Plan is to only integrate with AB/PBAB NFTs on the minter, but
          * in case other NFTs are registered, better to check here. Also,
-         * function is non-reentrant, so being extra cautious.
+         * function is non-reentrant, so this is extra cautious.
          */
-        require(
-            IERC721(_ownedNFTAddress).ownerOf(_ownedNFTTokenId) == vault,
-            "Only owner of NFT"
-        );
+        TokenHolderLib.validateNFTOwnership({
+            _ownedNFTAddress: _ownedNFTAddress,
+            _ownedNFTTokenId: _ownedNFTTokenId,
+            _targetOwner: vault
+        });
 
         // INTERACTIONS
         // split funds
