@@ -1,10 +1,6 @@
-import { BN, constants } from "@openzeppelin/test-helpers";
 import { ethers } from "hardhat";
 import { loadFixture } from "@nomicfoundation/hardhat-network-helpers";
 import { setupConfigWitMinterFilterV2Suite } from "../../util/fixtures";
-const { MerkleTree } = require("merkletreejs");
-import { hashAddress } from "../legacy/MinterMerkle/MinterMerkle.common";
-const keccak256 = require("keccak256");
 
 import {
   T_Config,
