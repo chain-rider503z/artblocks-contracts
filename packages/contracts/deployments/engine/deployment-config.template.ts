@@ -1,6 +1,6 @@
 // This file is used to configure the deployment of the Engine Partner contracts
 // It is intended to be imported by the generic deployer by running `deploy:mainnet:v3-engine`, `deploy:staging:v3-engine` or `deploy:dev:v3-engine`.
-export const deployDetailsArray = [
+export const deployConfigDetailsArray = [
   {
     network: "goerli",
     // environment is only used for metadata purposes, and is not used in the deployment process
