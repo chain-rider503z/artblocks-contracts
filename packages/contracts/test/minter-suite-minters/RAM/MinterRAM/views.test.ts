@@ -42,7 +42,7 @@ const runForEach = [
 ];
 
 runForEach.forEach((params) => {
-  describe(`${TARGET_MINTER_NAME} Configure w/ core ${params.core}`, async function () {
+  describe(`${TARGET_MINTER_NAME} Views w/ core ${params.core}`, async function () {
     async function _beforeEach() {
       // load minter filter V2 fixture
       const config = await loadFixture(setupConfigWitMinterFilterV2Suite);
@@ -147,5 +147,7 @@ runForEach.forEach((params) => {
         );
       });
     });
+
+    // TODO - add remaining views tests
   });
 });
