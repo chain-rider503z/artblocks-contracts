@@ -7,9 +7,9 @@ export const deployNetworkConfiguration = {
   // Please set to "dev", "staging", or "mainnet", as appropriate
   environment: "staging",
   useLedgerSigner: false,
-  useGnosisSafe: false,
-  safeAddress: "",
-  transactionServiceUrl: "",
+  useGnosisSafe: true,
+  safeAddress: "0x62DC3F6C7Bf5FA8A834E6B97dee3daB082873600",
+  transactionServiceUrl: "https://safe-transaction-sepolia.safe.global",
   // set the transaction hash after successful execution of the batch creation
   transactionHash: "",
 };
