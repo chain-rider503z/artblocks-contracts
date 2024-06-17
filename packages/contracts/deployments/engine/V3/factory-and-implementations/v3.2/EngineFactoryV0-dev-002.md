@@ -17,7 +17,7 @@ const inputs: T_Inputs = {
     "0xfeA4f2f4E45c255ceE626a1A994BB214039c2B9A", // core registry
     "0xbaD99DdBa319639e0e9FB2E42935BfE5b2a1B6a8", // owner of this factory
     "https://token.sepolia.artblocks.io/", // token uri host
-    "0x00000084BB74DbD7A45fC08Dc5f7c986BbFD0a66", // universal bytecode storage reader
+    "0x000000069EbaecF0d656897bA5527f2145560086", // universal bytecode storage reader
   ],
   libraries: {},
 };
@@ -25,8 +25,8 @@ const inputs: T_Inputs = {
 
 ## Results:
 
-salt: `0x00df4e8d293d57718aac0b18cbfbe128c5d484ef47d8471ab07c3a3a4f000040`
-Deployed to address: `0x000000D8f75497A9b1e51299f35942049C86a1Bd`
+salt: `0x00df4e8d293d57718aac0b18cbfbe128c5d484efef612dfa3d5c4c58000000c0`
+Deployed to address: `0x000000C969c34e95C9b9F24ea7bD597Af554a1c2`
 
 ### Deployment transaction:
 
