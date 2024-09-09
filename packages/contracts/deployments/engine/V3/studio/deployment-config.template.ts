@@ -40,7 +40,7 @@ export const deployConfigDetailsArray = [
     nullPlatformProvider: false,
     // allowArtistProjectActivation must be true for Studio deployments
     allowArtistProjectActivation: true,
-    // if you want to use an existing admin ACL, set the address here (otherwise set as the zero address to deploy a new one)
+    // if you want to use an existing admin ACL, set the address here (otherwise set as the zero address 0x0000000000000000000000000000000000000000 to deploy a new one)
     adminACLContract: "0x...",
     // prod-only: see efficient_addresses...txt in network directories for a list of efficient salts
     salt: "0x0",
