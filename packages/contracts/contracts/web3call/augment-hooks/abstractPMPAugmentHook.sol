@@ -16,7 +16,7 @@ import {IERC165} from "@openzeppelin-5.0/contracts/interfaces/IERC165.sol";
  * It indicates support for the IWeb3Call interface via ERC165 interface detection, and ensures that all
  * child contracts implement the required IWeb3Call functions.
  */
-abstract contract abstractPMPAugmentHook is IPMPAugmentHook, ERC165 {
+abstract contract AbstractPMPAugmentHook is IPMPAugmentHook, ERC165 {
     /**
      * @notice Augment the token parameters for a given token.
      * @dev This hook is called when a token's PMPs are read.
