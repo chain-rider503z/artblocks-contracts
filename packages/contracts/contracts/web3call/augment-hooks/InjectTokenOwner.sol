@@ -10,17 +10,16 @@ import {IERC721} from "@openzeppelin-5.0/contracts/interfaces/IERC721.sol";
 import {Strings} from "@openzeppelin-5.0/contracts/utils/Strings.sol";
 
 /**
- * @title Abstract Web3Call contract
+ * @title InjectTokenOwner
  * @author Art Blocks Inc.
- * @notice This abstract can be inherited by any contract that wants to implement the Web3Call interface.
- * It indicates support for the IWeb3Call interface via ERC165 interface detection, and ensures that all
- * child contracts implement the required IWeb3Call functions.
+ * @notice This hook injects the token owner's address into a tokens PMPs.
  */
 contract InjectTokenOwner is AbstractPMPAugmentHook {
     using Strings for address;
 
     /**
      * @notice Augment the token parameters for a given token.
+     * Appends the token owner's address into a tokens PMPs.
      * @dev This hook is called when a token's PMPs are read.
      * @dev This must return all desired tokenParams, not just additional data.
      * @param coreContract The address of the core contract to call.
