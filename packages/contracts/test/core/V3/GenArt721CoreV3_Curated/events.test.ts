@@ -19,14 +19,6 @@ const coreContractsToTest = [
   "GenArt721CoreV3_Curated", // V3.2 core Curated contract
 ];
 
-const EXPECTED_CORE_VERSION = "v3.2.6";
-
-const EXPECTED_PREVIOUS_ART_BLOCKS_CONTRACTS = [
-  "0x059EDD72Cd353dF5106D2B9cC5ab83a52287aC3a",
-  "0xa7d8d9ef8D8Ce8992Df33D8b8CF4Aebabd5bD270",
-  "0x99a9B7c1116f9ceEB1652de04d5969CcE509B069",
-];
-
 /**
  * Tests for V3 core dealing with configuring the core contract.
  */
