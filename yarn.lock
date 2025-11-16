@@ -137,7 +137,7 @@ __metadata:
     eslint-config-custom: "npm:*"
     eslint-plugin-mocha: "npm:^10.4.3"
     ethers: "npm:^5.7.2"
-    graphql: "npm:^16.8.2"
+    graphql: "npm:^16.12.0"
     hardhat: "npm:^2.22.14"
     hardhat-contract-sizer: "npm:^2.10.0"
     hardhat-docgen: "npm:^1.3.0"
@@ -175,7 +175,7 @@ __metadata:
     abitype: "npm:^1.0.6"
     encoding: "npm:^0.1.13"
     eslint-config-custom: "npm:*"
-    graphql: "npm:^16.8.2"
+    graphql: "npm:^16.12.0"
     graphql-request: "npm:^6.1.0"
     jest: "npm:^29.7.0"
     jest-environment-jsdom: "npm:^29.7.0"
@@ -14899,10 +14899,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"graphql@npm:^16.8.2":
-  version: 16.8.2
-  resolution: "graphql@npm:16.8.2"
-  checksum: 10c0/921a6321c4efe2540fd5a752093c1542f96cd10b3907b1a8044819f054e6e8a6bca78d93a8eada065a07dfd4e53d89eef99ebdced2c372453e05480e12d8652e
+"graphql@npm:^16.12.0":
+  version: 16.12.0
+  resolution: "graphql@npm:16.12.0"
+  checksum: 10c0/b6fffa4e8a4e4a9933ebe85e7470b346dbf49050c1a482fac5e03e4a1a7bed2ecd3a4c97e29f04457af929464bc5e4f2aac991090c2f320111eef26e902a5c75
   languageName: node
   linkType: hard
 
